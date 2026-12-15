@@ -317,6 +317,42 @@ export type Database = {
           },
         ]
       }
+      transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          note: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          kind: string
+          note?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          note?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           is_demo: boolean
@@ -373,6 +409,10 @@ export type Database = {
       start_trade: {
         Args: { p_amount: number; p_method: string; p_offer_id: string }
         Returns: string
+      }
+      wallet_move: {
+        Args: { p_amount: number; p_kind: string }
+        Returns: undefined
       }
     }
     Enums: {

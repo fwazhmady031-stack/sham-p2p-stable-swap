@@ -8,6 +8,13 @@
       "when": 1797164809581,
       "tag": "0000_secure_marketplace_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797294056384,
+      "tag": "0001_shamp2p_wallet_and_fixed_fee",
+      "breakpoints": true
     }
   ]
 }
