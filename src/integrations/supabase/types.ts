@@ -353,6 +353,33 @@ export type Database = {
           },
         ]
       }
+      wallet_addresses: {
+        Row: {
+          address: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wallet_addresses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wallets: {
         Row: {
           is_demo: boolean

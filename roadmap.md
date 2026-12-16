@@ -1,8 +1,9 @@
-# خطة حماية التطبيق
+# Shamp2p roadmap
 
-- [ ] تفعيل تسجيل الدخول الحقيقي برقم الموبايل وكلمة السر
-- [ ] إنشاء جداول محمية للملفات الشخصية والعروض والعمليات والرسائل والأرصدة
-- [ ] نقل جميع العمليات الحساسة إلى دوال خادمية مع التحقق من الصلاحيات والمبالغ
-- [ ] ربط الصفحات الحالية بالبيانات الحقيقية والحفاظ على التصميم
-- [ ] إضافة بيانات العروض التجريبية واختبار القواعد الأمنية والتدفقات الأساسية
-- [ ] فحص البناء والأمان وتشغيل الاختبارات
+- [x] Protected tables, RLS and server-checked trade/wallet operations
+- [x] Shamp2p screens (market, wallet, orders, profile) wired to the database with email sign-in
+- [x] Fixed 0.5 USDT commission, wallet address with masked display + QR, inactivity sign-out
+- [ ] Admin dashboard, banning users, suspicious-activity log — waits on the owner's admin email
+- [ ] Escrow hold, two-sided confirmation, per-trade ratings
+- [ ] 2FA code at sign-in, new-device alerts, sign-in history
+- [ ] Real deposits/withdrawals and wallet-to-wallet transfer (balances are demo today)
