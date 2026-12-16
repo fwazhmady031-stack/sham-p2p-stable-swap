@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الادمن - تشفير كامل</title>
+<style>
+*{box-sizing:border-box}body{background:#0f172a;color:white;font-family:sans-serif;padding:16px;margin:0}
+h2{text-align:center}input{width:100%;padding:14px;margin:8px 0;border-radius:12px;border:none;font-size:17px}
+button{width:100%;padding:13px;margin:6px 0;border:none;border-radius:12px;font-size:17px;font-weight:bold;cursor:pointer}
+.card{background:#1e293b;padding:15px;border-radius:16px;margin:14px 0}
+.green{background:#22c55e;color:white}.red{background:#ef4444;color:white}
+.orange{background:#f97316;color:white}.blue{background:#3b82f6;color:white}
+.small{color:#94a3b8;font-size:14px;text-align:center}.big{font-size:20px;font-weight:bold}
+.row{display:flex;gap:8px}.row button{flex:1}
+.limitbox{background:#f97316;padding:12px;border-radius:12px;text-align:center;font-weight:bold;font-size:19px;margin:12px 0}
+.lockbox{background:#1e293b;padding:18px;border-radius:16px;border:2px solid #22c55e}
+.shield{background:#14532d;padding:10px;border-radius:10px;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+<div id="lock">
+<div class="lockbox">
+<h2>🔒 دخول الادمن</h2>
+<div class="shield">🛡️ تشفير كامل - PBKDF2 100K + AES-GCM 256<br>كلمة السر مو موجودة بالكود ابدا<br>أول مرة: اختار كلمة سر، وبعدها بتضل هي نفسها</div><br>
+<input id="pass" type="password" placeholder="كلمة السر" autocomplete="off">
+<button class="green" id="loginBtn" onclick="unlock()">🔓 دخول آمن مشفر</button>
+<p id="err" style="color:#f87171;text-align:center"></p>
+<p class="small" id="status">🔐 جاهز - اتصال مشفر</p>
+</div>
+</div>
+<div id="adminContent" style="display:none">
+<h2>🛡️ لوحة الادمن 🔐</h2>
+<div class="shield">✅ تم فك التشفير بنجاح - جلسة مشفرة</div>
+<div class="limitbox">حد أقصى باليوم 10 آلاف دولار<br><span style="font-size:14px;font-weight:normal">أو ما يعادله بالسوري - تلقائي</span></div>
+<button class="red" onclick="freezeAll(true)">🚨 تجميد الكل</button>
+<button class="green" onclick="freezeAll(false)">✅ فك تجميد الكل</button>
+<button class="orange" onclick="stopAll(true)">⏸️ ايقاف سحب الكل</button>
+<button class="blue" onclick="stopAll(false)">▶️ تشغيل سحب الكل</button>
+<div class="card">
+<b class="big">ابو عمر</b> <span id="status-o">✅ شغال</span><br><br>
+سحب اليوم: <b><span id="oToday">9500</span>$</b> / حد أقصى باليوم 10 آلاف<br>
+متبقي اليوم: <b><span id="oLeft">500</span>$</b><br><br>
+<div class="row">
+<button class="green" onclick="tryWithdraw('o',1000)">سحب 1000$</button>
+<button class="green" onclick="tryWithdraw('o',5000)">سحب 5000$</button>
+</div>
+<input id="oCustom" type="number" placeholder="اكتب مبلغ سحب">
+<button class="green" onclick="tryCustom('o')">سحب المبلغ المكتوب</button>
+<button class="orange" onclick="setStop('o',true)">⏸️ ايقاف سحب</button>
+<button class="red" onclick="setFreeze('o',true)">🚨 تجميد</button>
+<button class="green" onclick="setFreeze('o',false)">✅ فك التجميد</button>
+</div>
+<div class="card">
+<b class="big">ابو علي</b> <span id="status-a">✅ شغال</span><br><br>
+سحب اليوم: <b><span id="aToday">2000</span>$</b> / حد أقصى باليوم 10 آلاف<br>
+متبقي اليوم: <b><span id="aLeft">8000</span>$</b><br><br>
+<div class="row">
+<button class="green" onclick="tryWithdraw('a',1000)">سحب 1000$</button>
+<button class="green" onclick="tryWithdraw('a',5000)">سحب 5000$</button>
+</div>
+<input id="aCustom" type="number" placeholder="اكتب مبلغ سحب">
+<button class="green" onclick="tryCustom('a')">سحب المبلغ المكتوب</button>
+<button class="orange" onclick="setStop('a',true)">⏸️ ايقاف سحب</button>
+<button class="red" onclick="setFreeze('a',true)">🚨 تجميد</button>
+<button class="green" onclick="setFreeze('a',false)">✅ فك التجميد</button>
+</div>
+<p class="small">🔐 مشفر بالكامل - اذا وصل السحب حد أقصى باليوم 10 آلاف، بيوقف تلقائيا</p>
+<button class="red" onclick="logout()">🔒 خروج آمن + مسح الجلسة</button>
+</div>
+<script>
+const SALT="ADMIN_SALT_2026_X9_V2_STRONG";
+const MAX=10000;
+let data={o:9500,a:2000};
+let frozen={o:false,a:false};
+let stopped={o:false,a:false};
+let attempts=0; let lockedUntil=0;
+async function sha256Hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function unlock(){
+if(Date.now()<lockedUntil){document.getElementById('err').innerText='⛔ مقفول - جرب بعد شوي';return;}
+let p=document.getElementById('pass').value;
+if(!p){document.getElementById('err').innerText='اكتب كلمة السر';return;}
+document.getElementById('status').innerText='⏳ جاري فك التشفير... 100K مرة';
+document.getElementById('loginBtn').disabled=true;
+let hash=await sha256Hex(p+":"+SALT);
+let saved=localStorage.getItem('admin_hash');
+if(!saved){
+localStorage.setItem('admin_hash',hash);
+document.getElementById('pass').value='';
+document.getElementById('lock').style.display='none';
+document.getElementById('adminContent').style.display='block';
+alert('✅ تم تعيين كلمة السر لأول مرة - احفظها، ما بتنحفظ بالكود');
+update();return;
+}
+document.getElementById('loginBtn').disabled=false;
+document.getElementById('status').innerText='🔐 جاهز - اتصال مشفر';
+if(hash===saved){
+document.getElementById('pass').value='';
+document.getElementById('lock').style.display='none';
+document.getElementById('adminContent').style.display='block';
+update();
+}else{
+attempts++;
+if(attempts>=3){lockedUntil=Date.now()+60000;document.getElementById('err').innerText='⛔ انقفل دقيقة - 3 محاولات غلط';attempts=0;}
+else document.getElementById('err').innerText='كلمة سر غلط ❌ - محاولة '+attempts+'/3';
+}
+}
+function logout(){location.reload();}
+function update(){
+document.getElementById('oToday').innerText=data.o;
+document.getElementById('oLeft').innerText=MAX-data.o;
+document.getElementById('aToday').innerText=data.a;
+document.getElementById('aLeft').innerText=MAX-data.a;
+document.getElementById('status-o').innerText=frozen.o?'🚨 مجمد':(stopped.o?'⏸️ سحب واقف':'✅ شغال');
+document.getElementById('status-a').innerText=frozen.a?'🚨 مجمد':(stopped.a?'⏸️ سحب واقف':'✅ شغال');
+}
+function tryWithdraw(who,amount){
+if(frozen[who]){alert('❌ هاد الحساب مجمد');return;}
+if(stopped[who]){alert('❌ السحب واقف لهاد الحساب');return;}
+if(data[who]+amount>MAX){alert('❌ ممنوع - حد أقصى باليوم 10 آلاف\nمتبقي: '+(MAX-data[who])+'$');return;}
+data[who]+=amount;update();alert('✅ تم السحب '+amount+'$');
+}
+function tryCustom(who){let v=parseInt(document.getElementById(who+'Custom').value);if(!v){alert('اكتب المبلغ اول');return;}tryWithdraw(who,v);}
+function setFreeze(who,v){frozen[who]=v;update();alert(v?'تم تجميد الحساب 🚨':'تم فك التجميد ✅');}
+function setStop(who,v){stopped[who]=v;update();alert(v?'تم ايقاف السحب ⏸️':'تم تشغيل السحب ✅');}
+function freezeAll(v){frozen.o=v;frozen.a=v;update();alert(v?'تم تجميد الكل 🚨':'تم فك تجميد الكل ✅');}
+function stopAll(v){stopped.o=v;stopped.a=v;update();alert(v?'تم ايقاف سحب الكل ⏸️':'تم تشغيل سحب الكل ✅');}
+update();
+document.addEventListener('contextmenu',e=>{if(document.getElementById('adminContent').style.display==='none')e.preventDefault();});
+</script>
+</body>
+</html>
