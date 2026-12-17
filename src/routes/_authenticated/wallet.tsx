@@ -26,6 +26,8 @@ function Wallet() {
       <div className={cls.card}>
         <h3 className="text-lg font-bold">💰 المحفظة</h3>
         <p className="my-3">USDT: <b data-testid="wallet-usdt">{fmt(me.usdt, 2)}</b></p>
+        <p className="my-3">USDC: <b>{fmt(me.usdc, 2)}</b></p>
+        <p className="my-3">DAI: <b>{fmt(me.dai, 2)}</b></p>
         <p className="my-3">SYP: <b>{fmt(me.syp)}</b></p>
         {me.isDemo && <p className="text-sm text-muted-foreground">رصيد تجريبي</p>}
         <button className={cls.btn} onClick={() => setMoney("deposit")}>شحن</button>

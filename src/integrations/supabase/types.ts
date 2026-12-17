@@ -14,6 +14,56 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_attempts: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          success: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          success?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          success?: boolean
+        }
+        Relationships: []
+      }
+      admin_security: {
+        Row: {
+          created_at: string
+          double_hash: string
+          email: string
+          email_hash: string
+          pbkdf2_hash: string
+          salt: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          double_hash: string
+          email: string
+          email_hash: string
+          pbkdf2_hash: string
+          salt: string
+        }
+        Update: {
+          created_at?: string
+          double_hash?: string
+          email?: string
+          email_hash?: string
+          pbkdf2_hash?: string
+          salt?: string
+        }
+        Relationships: []
+      }
       conversations: {
         Row: {
           created_at: string
@@ -53,17 +103,26 @@ export type Database = {
       }
       market_settings: {
         Row: {
+          accounts_frozen: boolean
+          daily_withdraw_limit: number
           id: string
           usdt_syp: number
+          withdrawals_paused: boolean
         }
         ComputedFields: never
         Insert: {
+          accounts_frozen?: boolean
+          daily_withdraw_limit?: number
           id?: string
           usdt_syp: number
+          withdrawals_paused?: boolean
         }
         Update: {
+          accounts_frozen?: boolean
+          daily_withdraw_limit?: number
           id?: string
           usdt_syp?: number
+          withdrawals_paused?: boolean
         }
         Relationships: []
       }
@@ -110,6 +169,7 @@ export type Database = {
       offers: {
         Row: {
           amount: number
+          coin: string
           created_at: string
           demo_rating: number | null
           demo_trader_name: string | null
@@ -125,6 +185,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount: number
+          coin?: string
           created_at?: string
           demo_rating?: number | null
           demo_trader_name?: string | null
@@ -139,6 +200,7 @@ export type Database = {
         }
         Update: {
           amount?: number
+          coin?: string
           created_at?: string
           demo_rating?: number | null
           demo_trader_name?: string | null
@@ -320,27 +382,33 @@ export type Database = {
       transactions: {
         Row: {
           amount: number
+          coin: string
           created_at: string
           id: string
           kind: string
           note: string | null
+          status: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
           amount: number
+          coin?: string
           created_at?: string
           id?: string
           kind: string
           note?: string | null
+          status?: string
           user_id: string
         }
         Update: {
           amount?: number
+          coin?: string
           created_at?: string
           id?: string
           kind?: string
           note?: string | null
+          status?: string
           user_id?: string
         }
         Relationships: [
@@ -382,21 +450,30 @@ export type Database = {
       }
       wallets: {
         Row: {
+          dai_balance: number
           is_demo: boolean
           syp: number
+          updated_at: string
+          usdc_balance: number
           usdt: number
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          dai_balance?: number
           is_demo?: boolean
           syp?: number
+          updated_at?: string
+          usdc_balance?: number
           usdt?: number
           user_id: string
         }
         Update: {
+          dai_balance?: number
           is_demo?: boolean
           syp?: number
+          updated_at?: string
+          usdc_balance?: number
           usdt?: number
           user_id?: string
         }
@@ -415,6 +492,13 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_begin_attempt: {
+        Args: { p_email: string }
+        Returns: {
+          attempt_id: string
+          locked_seconds: number
+        }[]
+      }
       confirm_trade: { Args: { p_trade_id: string }; Returns: undefined }
       create_offer: {
         Args: {

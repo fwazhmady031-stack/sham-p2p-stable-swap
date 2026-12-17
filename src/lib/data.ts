@@ -19,13 +19,13 @@ export const meQuery = queryOptions({
     const u = await myId();
     const [profile, wallet, addr] = await Promise.all([
       ok(supabase.from("profiles").select("display_name,rating,successful_trades").eq("id", u.id).maybeSingle()),
-      ok(supabase.from("wallets").select("usdt,syp,is_demo").eq("user_id", u.id).maybeSingle()),
+      ok(supabase.from("wallets").select("usdt,usdc_balance,dai_balance,syp,is_demo").eq("user_id", u.id).maybeSingle()),
       ok(supabase.from("wallet_addresses").select("address").eq("user_id", u.id).maybeSingle()),
     ]);
     return {
       id: u.id, email: u.email ?? "", verified: Boolean(u.email_confirmed_at),
       name: profile?.display_name ?? "مستخدم", rating: profile?.rating ?? 5, trades: profile?.successful_trades ?? 0,
-      usdt: wallet?.usdt ?? 0, syp: wallet?.syp ?? 0, isDemo: wallet?.is_demo ?? true, address: addr?.address ?? null,
+      usdt: wallet?.usdt ?? 0, usdc: wallet?.usdc_balance ?? 0, dai: wallet?.dai_balance ?? 0, syp: wallet?.syp ?? 0, isDemo: wallet?.is_demo ?? true, address: addr?.address ?? null,
     };
   },
 });
