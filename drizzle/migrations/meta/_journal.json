@@ -29,6 +29,13 @@
       "when": 1797499477154,
       "tag": "0003_admin_controls_and_coin_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797586736488,
+      "tag": "0004_fix_controls_trigger_and_admin_owner",
+      "breakpoints": true
     }
   ]
 }

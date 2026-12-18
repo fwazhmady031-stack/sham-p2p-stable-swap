@@ -36,6 +36,19 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_owner: {
+        Row: {
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_security: {
         Row: {
           created_at: string

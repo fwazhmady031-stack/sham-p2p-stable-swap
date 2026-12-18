@@ -61,11 +61,11 @@ export async function login(email: string, password: string) {
   return { ok: true as const, lockedSeconds: 0 };
 }
 
-/** First-time setup: only while no admin exists, and only by the app's first registered account. */
+/** First-time setup: only while no admin exists, and only by the app owner's account (admin_owner table). */
 export async function setup(userId: string, email: string, password: string) {
   if ((await adminCount()) > 0) return { ok: false as const, reason: "exists" as const };
-  const { data: first } = await supabaseAdmin.from("profiles").select("id").order("created_at").order("id").limit(1).maybeSingle();
-  if (!first || first.id !== userId) return { ok: false as const, reason: "not-owner" as const };
+  const { data: owner } = await supabaseAdmin.from("admin_owner").select("user_id").eq("user_id", userId).maybeSingle();
+  if (!owner) return { ok: false as const, reason: "not-owner" as const };
   const row = await hashAdmin(email, password, newSalt());
   const { error } = await supabaseAdmin.from("admin_security").insert(row);
   if (error) return { ok: false as const, reason: "exists" as const };

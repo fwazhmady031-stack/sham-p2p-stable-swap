@@ -34,7 +34,7 @@ function AdminPage() {
       if (mode === "setup") {
         if (!isStrongPassword(pass)) return "كلمة السر لازم 8 أحرف على الأقل وفيها حروف وأرقام";
         const r = await setup({ data: { email, password: pass } });
-        return r.ok ? "" : r.reason === "not-owner" ? "الإعداد لأول مرة مسموح فقط لأول حساب مسجّل بالتطبيق" : "المشرف معيّن مسبقاً";
+        return r.ok ? "" : r.reason === "not-owner" ? "الإعداد لأول مرة مسموح فقط لحساب صاحب التطبيق" : "المشرف معيّن مسبقاً";
       }
       const r = await login({ data: { email, password: pass } });
       return r.ok ? "" : r.lockedSeconds > 0 ? `⛔ الدخول مقفول، جرّب بعد ${r.lockedSeconds} ثانية` : "بيانات غلط ❌ بعد 3 محاولات غلط بينقفل الدخول دقيقة";
