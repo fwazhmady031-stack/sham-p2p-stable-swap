@@ -6,7 +6,7 @@ import { cls } from "@/components/kit";
 import { arError, isStrongPassword } from "@/lib/market";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "دخول | Shamp2p" }, { name: "description", content: "سجّل دخولك إلى Shamp2p لبيع وشراء USDT مقابل الليرة السورية بأمان." }, { property: "og:title", content: "دخول | Shamp2p" }, { property: "og:description", content: "سجّل دخولك إلى Shamp2p لبيع وشراء USDT مقابل الليرة السورية بأمان." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Shamp2p | بيع وشراء USDT بالليرة" }, { name: "description", content: "سجّل دخولك إلى Shamp2p لبيع وشراء USDT مقابل الليرة السورية بأمان." }, { property: "og:title", content: "Shamp2p | بيع وشراء USDT بالليرة" }, { property: "og:description", content: "سجّل دخولك إلى Shamp2p لبيع وشراء USDT مقابل الليرة السورية بأمان." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 
